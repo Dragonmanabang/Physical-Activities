@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<!-- ⭐ 모바일 핵심 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>체육 활동 도우미</title>
+
+<!-- ⭐ PWA 설정 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF8A00">
+
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Pretendard',sans-serif;
+background:#FFF3DD;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+background:white;
+box-shadow:0 4px 12px rgba(0,0,0,0.06);
+}
+
+.logo{
+font-size:24px;
+font-weight:800;
+color:#FF8A00;
+}
+
+.hero{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:40px 20px;
+background:#FFE8C7;
+border-bottom-left-radius:60px;
+border-bottom-right-radius:60px;
+flex-wrap:wrap;
+}
+
+.hero-left{max-width:520px;}
+
+.title{
+font-size:42px;
+font-weight:800;
+color:#FF8A00;
+}
+
+.subtitle{
+margin-top:10px;
+font-size:18px;
+color:#555;
+}
+
+.hero-right{
+font-size:80px;
+width:100%;
+text-align:center;
+margin-top:20px;
+}
+
+button{
+border:none;
+border-radius:14px;
+padding:14px 20px;
+font-size:18px;
+font-weight:600;
+cursor:pointer;
+transition:.2s;
+}
+
+.primary{background:#FF8A00;color:white;}
+.secondary{background:#4CAF50;color:white;}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 6px 14px rgba(0,0,0,0.15);
+}
+
+.control{
+margin-top:20px;
+font-size:18px;
+}
+
+input[type=number]{
+font-size:18px;
+padding:8px;
+border-radius:8px;
+border:1px solid #ddd;
+width:70px;
+}
+
+.absent-area{
+margin:25px;
+background:white;
+border-radius:20px;
+padding:20px;
+box-shadow:0 10px 20px rgba(0,0,0,0.08);
+}
+
+.absent-title{
+font-size:22px;
+font-weight:800;
+color:#FF8A00;
+margin-bottom:15px;
+}
+
+.absent-list{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.absent-list label{
+background:#FFF6E8;
+padding:8px 12px;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+#result{
+margin:30px;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+}
+
+.card{
+background:white;
+border-radius:25px;
+padding:30px;
+width:320px;
+box-shadow:0 14px 28px rgba(0,0,0,0.18);
+font-size:22px;
+line-height:1.6;
+animation:pop .4s ease;
+text-align:center;
+}
+
+.card h3{
+font-size:28px;
+margin-bottom:20px;
+color:#FF8A00;
+}
+
+@keyframes pop{
+from{transform:scale(.8);opacity:0;}
+to{transform:scale(1);opacity:1;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<div class="logo">🏃 체육 활동 도우미</div>
+<button class="primary" onclick="openFile()">📂 명단 불러오기</button>
+</div>
+
+<div class="hero">
+
+<div class="hero-left">
+
+<div class="title">PHYSICAL<br>ACTIVITIES</div>
+
+<div class="subtitle">
+친구들과 즐겁게 팀을 만들고<br>
+체육 활동을 시작해요!
+</div>
+
+<div class="control">
+팀 수 :
+<input type="number" id="teamCount" value="4" min="2">
+</div>
+
+<br>
+
+<button class="primary" onclick="makeTeams()">🎲 팀 뽑기</button>
+<button class="secondary" onclick="makePairs()">🤝 짝 만들기</button>
+
+</div>
+
+<div class="hero-right">🤸‍♂️⚽🏀</div>
+
+</div>
+
+<div id="absentArea" class="absent-area" style="display:none;">
+<div class="absent-title">🚫 결석 학생 체크</div>
+<div id="absentList" class="absent-list"></div>
+</div>
+
+<input type="file" id="fileInput" accept=".txt" style="display:none">
+
+<div id="result"></div>
+
+<script>
+
+let students=[];
+
+function openFile(){
+document.getElementById("fileInput").click();
+}
+
+document.getElementById("fileInput").addEventListener("change",function(e){
+
+const file=e.target.files[0];
+if(!file) return;
+
+const reader=new FileReader();
+
+reader.onload=function(ev){
+
+students=ev.target.result
+.split(/\r?\n/)
+.map(s=>s.trim())
+.filter(s=>s);
+
+createAbsentChecklist();
+
+alert(students.length+"명 불러오기 완료!");
+};
+
+reader.readAsText(file,"UTF-8");
+});
+
+function createAbsentChecklist(){
+
+const area=document.getElementById("absentArea");
+const list=document.getElementById("absentList");
+
+list.innerHTML="";
+
+students.forEach(name=>{
+const label=document.createElement("label");
+label.innerHTML=`<input type="checkbox" value="${name}"> ${name}`;
+list.appendChild(label);
+});
+
+area.style.display="block";
+}
+
+function getActiveStudents(){
+
+const checked=[...document.querySelectorAll("#absentList input:checked")]
+.map(c=>c.value);
+
+return students.filter(s=>!checked.includes(s));
+}
+
+function shuffle(arr){
+for(let i=arr.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[arr[i],arr[j]]=[arr[j],arr[i]];
+}
+}
+
+function splitGender(list){
+let boys=[],girls=[],others=[];
+list.forEach(s=>{
+if(s.includes("(남)")) boys.push(s);
+else if(s.includes("(여)")) girls.push(s);
+else others.push(s);
+});
+return {boys,girls,others};
+}
+
+function makeTeams(){
+
+const active=getActiveStudents();
+if(active.length===0){
+alert("참여 학생이 없습니다!");
+return;
+}
+
+const teamCount=parseInt(document.getElementById("teamCount").value);
+
+const {boys,girls,others}=splitGender(active);
+
+shuffle(boys);
+shuffle(girls);
+shuffle(others);
+
+let teams=Array.from({length:teamCount},()=>[]);
+
+const total=active.length;
+const base=Math.floor(total/teamCount);
+const extra=total%teamCount;
+
+let limits=[];
+for(let i=0;i<teamCount;i++)
+limits.push(base+(i<extra?1:0));
+
+function distribute(list){
+for(let student of list){
+let target=0;
+for(let i=1;i<teamCount;i++){
+if(
+teams[i].length < teams[target].length &&
+teams[i].length < limits[i]
+){
+target=i;
+}
+}
+teams[target].push(student);
+}
+}
+
+distribute(boys);
+distribute(girls);
+distribute(others);
+
+showTeams(teams);
+}
+
+function showTeams(teams){
+
+const result=document.getElementById("result");
+result.innerHTML="";
+
+teams.forEach((team,i)=>{
+
+let boys=[],girls=[],others=[];
+
+team.forEach(s=>{
+if(s.includes("(남)")) boys.push(s);
+else if(s.includes("(여)")) girls.push(s);
+else others.push(s);
+});
+
+const ordered=[...boys,...girls,...others];
+
+const div=document.createElement("div");
+div.className="card";
+
+div.innerHTML=
+`<h3>🏆 ${i+1}팀 (${team.length}명)</h3>
+${ordered.join("<br>")}`;
+
+result.appendChild(div);
+});
+}
+
+function makePairs(){
+
+const active=getActiveStudents();
+
+let {boys,girls}=splitGender(active);
+
+shuffle(boys);
+shuffle(girls);
+
+const result=document.getElementById("result");
+result.innerHTML="";
+
+function createPairs(list,title){
+
+const div=document.createElement("div");
+div.className="card";
+
+let html=`<h3>${title}</h3>`;
+
+for(let i=0;i<list.length;i+=2){
+if(list[i+1])
+html+=`${list[i]} - ${list[i+1]}<br>`;
+else
+html+=`⭐ ${list[i]} (남음)<br>`;
+}
+
+div.innerHTML=html;
+result.appendChild(div);
+}
+
+createPairs(boys,"👬 남학생 짝");
+createPairs(girls,"👭 여학생 짝");
+}
+
+/* ⭐ PWA 서비스워커 등록 */
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("service-worker.js");
+}
+
+</script>
+
+</body>
+</html>
